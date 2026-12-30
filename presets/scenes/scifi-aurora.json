@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "桌面",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "active_page_id": "desktop",
+  "elements": [
+    {
+      "id": "bg",
+      "type": "backdrop",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "极光背景",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "aurora"
+      },
+      "locked": true
+    },
+    {
+      "id": "icons",
+      "type": "desktop_icons",
+      "x": 0.6,
+      "y": 1.5,
+      "width": 11,
+      "height": 96,
+      "page_id": "desktop",
+      "name": "桌面图标",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "glass",
+        "size": 42,
+        "accent": "#58ffb5"
+      }
+    },
+    {
+      "id": "ring",
+      "type": "system_monitor",
+      "x": 36,
+      "y": 10,
+      "width": 40,
+      "height": 64,
+      "page_id": "desktop",
+      "name": "星环仪表",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "ring",
+        "accent": "#58ffb5"
+      }
+    },
+    {
+      "id": "mini",
+      "type": "system_monitor",
+      "x": 84,
+      "y": 2,
+      "width": 14.5,
+      "height": 21,
+      "page_id": "desktop",
+      "name": "状态卡",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "mini",
+        "accent": "#2fbf8f"
+      }
+    }
+  ]
+}

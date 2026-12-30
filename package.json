@@ -1,0 +1,54 @@
+{
+  "name": "desktop-canvas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "桌面画布 · 独立的可视化编辑器、播放服务与桌面客户端",
+  "main": "desktop/main.mjs",
+  "author": "Mayer6",
+  "repository": "github:Mayer6/desktop-canvas",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:server": "node scripts/build-server.mjs",
+    "build:client": "vite build",
+    "build": "npm run typecheck && npm run presets:check && npm run build:server && npm run build:client",
+    "start": "node dist/server.mjs",
+    "desktop": "electron .",
+    "display": "electron . --display",
+    "wallpaper": "electron . --wallpaper",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "presets:check": "node scripts/presets.mjs --check",
+    "presets:index": "node scripts/presets.mjs",
+    "test:desktop": "node --test desktop/host.check.mjs",
+    "previews": "node scripts/previews.mjs",
+    "test:desktop:smoke": "node desktop/smoke.mjs",
+    "icons": "node scripts/icons.mjs",
+    "package": "node scripts/package.mjs",
+    "notices": "node scripts/notices.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "1.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.3",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

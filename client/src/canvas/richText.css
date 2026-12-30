@@ -1,0 +1,54 @@
+.canvas-richtext-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 0;
+}
+.canvas-richtext-toolbar label {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 12px;
+}
+.canvas-richtext-toolbar select {
+  max-width: 100px;
+}
+.canvas-richtext-toolbar input[type='color'] {
+  width: 30px;
+  height: 28px;
+  padding: 2px;
+}
+.canvas-richtext-toolbar button {
+  min-width: 30px;
+}
+.canvas-richtext-toolbar button:nth-child(1) {
+  font-weight: bold;
+}
+.canvas-richtext-toolbar button:nth-child(2) {
+  font-style: italic;
+}
+.canvas-richtext-toolbar button:nth-child(3) {
+  text-decoration: underline;
+}
+.canvas-richtext-toolbar button:nth-child(4) {
+  text-decoration: line-through;
+}
+.canvas-richtext-surface {
+  min-height: 150px;
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid #708090;
+  border-radius: 6px;
+  padding: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #182331;
+}
+.canvas-richtext-surface:focus {
+  outline: 2px solid #5c9dff;
+  outline-offset: 1px;
+}
+.canvas-richtext-surface[aria-invalid='true'] {
+  border-color: #ee6464;
+}

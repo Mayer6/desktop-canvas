@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "桌面",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "active_page_id": "desktop",
+  "elements": [
+    {
+      "id": "bg",
+      "type": "backdrop",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "全息网格背景",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "hologrid",
+        "accent": "mode"
+      },
+      "locked": true
+    },
+    {
+      "id": "icons",
+      "type": "desktop_icons",
+      "x": 0.6,
+      "y": 1.5,
+      "width": 11.5,
+      "height": 96,
+      "page_id": "desktop",
+      "name": "桌面图标",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "hex",
+        "size": 40,
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "ring",
+      "type": "system_monitor",
+      "x": 33,
+      "y": 8,
+      "width": 40,
+      "height": 66,
+      "page_id": "desktop",
+      "name": "星环仪表",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "ring",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "radar",
+      "type": "system_monitor",
+      "x": 14,
+      "y": 58,
+      "width": 16,
+      "height": 30,
+      "page_id": "desktop",
+      "name": "雷达扫描",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "radar",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "cards",
+      "type": "system_monitor",
+      "x": 83.8,
+      "y": 12,
+      "width": 15.2,
+      "height": 70,
+      "page_id": "desktop",
+      "name": "系统信息卡",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "cards",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "graph",
+      "type": "system_monitor",
+      "x": 36,
+      "y": 80,
+      "width": 34,
+      "height": 9,
+      "page_id": "desktop",
+      "name": "负载曲线",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "graph",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "mode",
+      "type": "mode_switch",
+      "x": 80,
+      "y": 2,
+      "width": 14,
+      "height": 9,
+      "page_id": "desktop",
+      "name": "模式切换",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "auto": true,
+        "work_start": 9,
+        "work_end": 18
+      }
+    }
+  ]
+}

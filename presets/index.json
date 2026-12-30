@@ -1,0 +1,74 @@
+[
+  {
+    "id": "scifi-ring",
+    "kind": "科幻桌面",
+    "name": "星环",
+    "note": "深空全息背景、六边形图标、中央星环仪表与右侧系统信息卡",
+    "file": "scenes/scifi-ring.json",
+    "elements": 5,
+    "sha256": "dc9e53b1a24a41cb08aeca713c7e4369d436068df08addfe3a81883ba703a828"
+  },
+  {
+    "id": "scifi-terminal",
+    "kind": "科幻桌面",
+    "name": "终端",
+    "note": "字符终端风格：绿色扫描背景、列表图标与终端读数",
+    "file": "scenes/scifi-terminal.json",
+    "elements": 3,
+    "sha256": "9e72ed69dd6bc6deba091cf7350b9deae522cf08739c78e7579d15d7f10b70f1"
+  },
+  {
+    "id": "scifi-aurora",
+    "kind": "科幻桌面",
+    "name": "极光",
+    "note": "极光夜空、毛玻璃图标、星环仪表与迷你状态卡",
+    "file": "scenes/scifi-aurora.json",
+    "elements": 4,
+    "sha256": "9bd57a34ad88b3e906e4304ac07367d80c1b5fed6db71d4b7b3dab063ce7ff45"
+  },
+  {
+    "id": "hud-tactical",
+    "kind": "科幻桌面",
+    "name": "头盔视角·战术",
+    "note": "原创头盔面罩视野：中央准星与两侧弧形仪表、雷达、全息网格；工作红 / 娱乐蓝一键切换",
+    "file": "scenes/hud-tactical.json",
+    "elements": 7,
+    "sha256": "b45e15aeee6247bbc483c608159b805c90f24286d361ca50548c90fc37a62c4c"
+  },
+  {
+    "id": "hud-warp",
+    "kind": "科幻桌面",
+    "name": "头盔视角·跃迁",
+    "note": "星际跃迁的流光背景，两侧弧形仪表贴着面罩边缘；切到娱乐模式整屏转为蓝色",
+    "file": "scenes/hud-warp.json",
+    "elements": 6,
+    "sha256": "40645775f3921ab327650de5bbf5917f7ea4c8626972a0df7d37eb1e3d3f9c46"
+  },
+  {
+    "id": "hud-radar",
+    "kind": "科幻桌面",
+    "name": "头盔视角·雷达",
+    "note": "深空背景上的大型雷达与终端读数、列表图标；处理器核心以雷达光点显示",
+    "file": "scenes/hud-radar.json",
+    "elements": 6,
+    "sha256": "294d162e3ce8a2010d65ba19efaecdfbf64d9544da6dd347b392c3469e7c7557"
+  },
+  {
+    "id": "hud-bridge",
+    "kind": "科幻桌面",
+    "name": "星舰舰桥",
+    "note": "舰桥控制台：全息网格地面、星环主仪表、雷达与信息卡；可设置自动按时段切换工作 / 娱乐",
+    "file": "scenes/hud-bridge.json",
+    "elements": 7,
+    "sha256": "ef74413ed1d94ee73fd93b1e553ab71c729e252c21dac7dd37ac2c6e55602172"
+  },
+  {
+    "id": "companion-xiaoxing",
+    "kind": "互动桌面",
+    "name": "小星",
+    "note": "原创陪伴角色小星生活在昼夜变化的草地上：可点击、拖动、抚摸，会问候和提醒休息",
+    "file": "scenes/companion-xiaoxing.json",
+    "elements": 4,
+    "sha256": "103594150c77bc2bfed4c0dd08e57ff1dec651e1d0a1a875e1cc2a2357fb415a"
+  }
+]

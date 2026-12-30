@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "桌面",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "active_page_id": "desktop",
+  "elements": [
+    {
+      "id": "bg",
+      "type": "backdrop",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "全息网格背景",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "hologrid",
+        "accent": "mode"
+      },
+      "locked": true
+    },
+    {
+      "id": "icons",
+      "type": "desktop_icons",
+      "x": 2.2,
+      "y": 8,
+      "width": 11.5,
+      "height": 84,
+      "page_id": "desktop",
+      "name": "桌面图标",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "hex",
+        "size": 40,
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "visor",
+      "type": "system_monitor",
+      "x": 24,
+      "y": 12,
+      "width": 52,
+      "height": 70,
+      "page_id": "desktop",
+      "name": "头盔准星",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "visor",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "radar",
+      "type": "system_monitor",
+      "x": 82,
+      "y": 52,
+      "width": 16,
+      "height": 30,
+      "page_id": "desktop",
+      "name": "雷达扫描",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "radar",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "graph",
+      "type": "system_monitor",
+      "x": 33,
+      "y": 85,
+      "width": 34,
+      "height": 8,
+      "page_id": "desktop",
+      "name": "负载曲线",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "graph",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "hud",
+      "type": "hud_overlay",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "头盔视野框",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "accent": "mode",
+        "glyphs": false
+      },
+      "locked": true
+    },
+    {
+      "id": "mode",
+      "type": "mode_switch",
+      "x": 43,
+      "y": 2.5,
+      "width": 14,
+      "height": 9,
+      "page_id": "desktop",
+      "name": "模式切换",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {}
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "桌面",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "active_page_id": "desktop",
+  "elements": [
+    {
+      "id": "bg",
+      "type": "backdrop",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "深空背景",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "deepspace"
+      },
+      "locked": true
+    },
+    {
+      "id": "icons",
+      "type": "desktop_icons",
+      "x": 0.6,
+      "y": 1.5,
+      "width": 11.5,
+      "height": 96,
+      "page_id": "desktop",
+      "name": "桌面图标",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "hex",
+        "size": 40
+      }
+    },
+    {
+      "id": "ring",
+      "type": "system_monitor",
+      "x": 33,
+      "y": 8,
+      "width": 48,
+      "height": 76,
+      "page_id": "desktop",
+      "name": "星环仪表",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "ring"
+      }
+    },
+    {
+      "id": "cards",
+      "type": "system_monitor",
+      "x": 83.8,
+      "y": 2.6,
+      "width": 15.2,
+      "height": 70,
+      "page_id": "desktop",
+      "name": "系统信息卡",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "cards"
+      }
+    },
+    {
+      "id": "graph",
+      "type": "system_monitor",
+      "x": 40,
+      "y": 86,
+      "width": 34,
+      "height": 9,
+      "page_id": "desktop",
+      "name": "负载曲线",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "graph"
+      }
+    }
+  ]
+}

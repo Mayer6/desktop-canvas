@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "桌面",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "active_page_id": "desktop",
+  "elements": [
+    {
+      "id": "bg",
+      "type": "backdrop",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "昼夜天空",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "sky"
+      },
+      "locked": true
+    },
+    {
+      "id": "icons",
+      "type": "desktop_icons",
+      "x": 0.6,
+      "y": 1.5,
+      "width": 11,
+      "height": 96,
+      "page_id": "desktop",
+      "name": "桌面图标",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "glass",
+        "size": 44
+      }
+    },
+    {
+      "id": "status",
+      "type": "system_monitor",
+      "x": 84,
+      "y": 2,
+      "width": 14.5,
+      "height": 21,
+      "page_id": "desktop",
+      "name": "状态卡",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "mini"
+      }
+    },
+    {
+      "id": "pal",
+      "type": "companion",
+      "x": 20,
+      "y": 40,
+      "width": 79,
+      "height": 56,
+      "page_id": "desktop",
+      "name": "小星",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "character": "xiaoxing"
+      }
+    }
+  ]
+}

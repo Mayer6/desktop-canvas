@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "桌面",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "active_page_id": "desktop",
+  "elements": [
+    {
+      "id": "bg",
+      "type": "backdrop",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "深空背景",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "deepspace",
+        "accent": "mode"
+      },
+      "locked": true
+    },
+    {
+      "id": "icons",
+      "type": "desktop_icons",
+      "x": 2.6,
+      "y": 8,
+      "width": 17,
+      "height": 84,
+      "page_id": "desktop",
+      "name": "桌面图标",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "list",
+        "size": 36,
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "radar",
+      "type": "system_monitor",
+      "x": 34,
+      "y": 12,
+      "width": 34,
+      "height": 72,
+      "page_id": "desktop",
+      "name": "雷达扫描",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "radar",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "cards",
+      "type": "system_monitor",
+      "x": 83.8,
+      "y": 12,
+      "width": 15.2,
+      "height": 70,
+      "page_id": "desktop",
+      "name": "系统信息卡",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "variant": "cards",
+        "accent": "mode"
+      }
+    },
+    {
+      "id": "hud",
+      "type": "hud_overlay",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 100,
+      "page_id": "desktop",
+      "name": "头盔视野框",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {
+        "accent": "mode",
+        "glyphs": false
+      },
+      "locked": true
+    },
+    {
+      "id": "mode",
+      "type": "mode_switch",
+      "x": 43,
+      "y": 2.5,
+      "width": 14,
+      "height": 9,
+      "page_id": "desktop",
+      "name": "模式切换",
+      "style": {
+        "color": "#ffffff",
+        "font_size": 24
+      },
+      "data": {}
+    }
+  ]
+}
