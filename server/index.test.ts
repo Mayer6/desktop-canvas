@@ -1,3 +1,5 @@
+import { once } from 'node:events';
+import { createConnection } from 'node:net';
 import { randomBytes } from 'node:crypto';
 import { cp, mkdtemp, mkdir, rm, writeFile, lstat, symlink } from 'node:fs/promises';
 import { request } from 'node:http';
@@ -284,3 +286,25 @@ test.skipIf(process.platform === 'win32')(
     await expect(serve()).rejects.toThrow(/普通文件/);
   },
 );
+
+test('shutdown finishes even if a browser still holds a speculative connection', async () => {
+  const server = await serve();
+  const { hostname, port } = new URL(server.url);
+  const socket = createConnection(Number(port), hostname);
+  try {
+    await once(socket, 'connect');
+    // A connection in the TCP accept queue may end with FIN or ECONNRESET.
+    const closed = new Promise<void>((done, reject) => {
+      socket.once('close', () => done());
+      socket.once('error', (err: NodeJS.ErrnoException) => {
+        if (err.code !== 'ECONNRESET') reject(err);
+      });
+    });
+    const stopping = server.close();
+    expect(server.close()).toBe(stopping);
+    await stopping;
+    await closed;
+  } finally {
+    socket.destroy();
+  }
+}, 5000);

@@ -145,7 +145,12 @@ export async function startServer(options: ServerOptions = {}) {
     url: `http://${authority(address.address, address.port)}`,
     close() {
       return (closing ??= new Promise<void>((done) => {
+        // Browsers may preconnect and keep the socket open without sending
+        // headers. Stop accepting first, then bound the wait for stragglers.
+        const deadline = setTimeout(() => server.closeAllConnections(), 1500);
+        deadline.unref();
         server.close(() => {
+          clearTimeout(deadline);
           store.close();
           done();
         });
