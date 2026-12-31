@@ -32,6 +32,7 @@ try {
   await include('presets/index.json');
   const presets = JSON.parse(await readFile('presets/index.json', 'utf8'));
   for (const p of presets) await include('presets/' + p.file);
+  await include('LICENSE');
   await include('THIRD-PARTY-NOTICES.txt');
   if (!desktop) {
     await writeFile(
@@ -40,6 +41,7 @@ try {
         {
           name: 'desktop-canvas-server',
           private: true,
+          license: manifest.license,
           version,
           engines: manifest.engines,
           scripts: { start: 'node dist/server.mjs' },
@@ -63,6 +65,7 @@ try {
           productName: name,
           type: 'module',
           private: true,
+          license: manifest.license,
           version,
           main: manifest.main,
           description: manifest.description,
@@ -94,6 +97,7 @@ try {
       execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
       execFileSync('codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' });
     }
+    await copyFile('LICENSE', join(path, 'LICENSE-Desktop-Canvas.txt'));
     await copyFile('desktop/README.md', join(path, 'README.md'));
     await copyFile('THIRD-PARTY-NOTICES.txt', join(path, 'THIRD-PARTY-NOTICES.txt'));
     console.log(path);

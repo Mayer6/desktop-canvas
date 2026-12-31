@@ -1,6 +1,7 @@
 {
   "name": "desktop-canvas",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "桌面画布 · 独立的可视化编辑器、播放服务与桌面客户端",

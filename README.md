@@ -43,4 +43,4 @@ npm start
 
 默认服务仅监听本机。共享电脑上请设置管理令牌。场景只允许内嵌图片和经过过滤的静态 HTML。默认播放器不运行场景脚本，不提交表单。按钮事件和动态变量可由集成方通过渲染器接口提供。
 
-本仓库公开源代码，未指定项目的开源许可证。第三方组件的许可说明见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。桌面发行包另附 Electron 与 Chromium 许可文件。
+本项目的服务端、客户端和预设画布采用 [MIT 许可证](LICENSE)。第三方组件的许可说明见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。桌面发行包另附 Electron 与 Chromium 许可文件。
