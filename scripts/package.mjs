@@ -30,6 +30,7 @@ try {
   if (standalone) {
     await include('dist/standalone/index.html');
     await include('dist/validator.mjs');
+    await include('desktop/games.mjs');
   } else {
     await include('dist/server.mjs');
     await cp('dist/client', join(dir, 'dist/client'), {

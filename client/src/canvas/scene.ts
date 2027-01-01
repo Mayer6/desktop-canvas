@@ -13,7 +13,8 @@ export type CanvasComponentType =
   | 'backdrop'
   | 'companion'
   | 'hud_overlay'
-  | 'mode_switch';
+  | 'mode_switch'
+  | 'web_game';
 export type CanvasPage = {
   id: string;
   name: string;

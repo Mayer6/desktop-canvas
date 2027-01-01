@@ -308,3 +308,26 @@ test('shutdown finishes even if a browser still holds a speculative connection',
     socket.destroy();
   }
 }, 5000);
+
+test('the shared display server declines local game slots', async () => {
+  const { url } = await serve();
+  const res = await write(url + '/api/canvases', {
+    name: '本机插槽',
+    scene: {
+      version: 1,
+      elements: [
+        {
+          id: 'game',
+          type: 'web_game',
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 100,
+          style: {},
+          data: { slot: '1' },
+        },
+      ],
+    },
+  });
+  expect(res.status).toBe(400);
+});

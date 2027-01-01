@@ -10,15 +10,25 @@
 
 | 使用场景 | 下载 | 保存位置 |
 | --- | --- | --- |
-| 双击即用，不安装软件 | [单机 HTML](https://github.com/Mayer6/desktop-canvas/releases/download/v0.2.0/desktop-canvas-standalone-0.2.0.html) | 当前浏览器的 IndexedDB |
-| 本机编辑、播放，显示真实电脑指标 | [单机桌面应用](https://github.com/Mayer6/desktop-canvas/releases/tag/v0.2.0)，选文件名含 `standalone` 的系统包 | 单机应用的独立配置目录 |
-| 一台电脑编辑，多台设备同步播放 | [服务器版](https://github.com/Mayer6/desktop-canvas/releases/download/v0.2.0/desktop-canvas-server-0.2.0.zip)，搭配浏览器或 `client` 客户端 | 服务端 SQLite |
+| 双击即用，不安装软件 | [单机 HTML](https://github.com/Mayer6/desktop-canvas/releases/download/v0.3.0/desktop-canvas-standalone-0.3.0.html) | 当前浏览器的 IndexedDB |
+| 本机编辑、播放，显示真实电脑指标 | [单机桌面应用](https://github.com/Mayer6/desktop-canvas/releases/tag/v0.3.0)，选文件名含 `standalone` 的系统包 | 单机应用的独立配置目录 |
+| 一台电脑编辑，多台设备同步播放 | [服务器版](https://github.com/Mayer6/desktop-canvas/releases/download/v0.3.0/desktop-canvas-server-0.3.0.zip)，搭配浏览器或 `client` 客户端 | 服务端 SQLite |
 
 **单机版**内置编辑器、播放界面和全部 8 套预设。打开单个 HTML 文件或解压运行 Desktop Canvas Standalone。无需网络、账号或 Node.js，不启动 HTTP 服务。点「用此预设新建」编辑，保存后点「在本机播放」。浏览器版建议使用常规模式的 Chrome 或 Edge，仪表和图标是示例。清除浏览器数据、换浏览器或移动文件可能使原画布不可见，请提前导出 JSON 备份。
 
 **服务器版**需要 Node.js 22.13 或更高版本。解压服务端包，在解压目录运行 `node dist/server.mjs`。打开 [本机画布库](http://127.0.0.1:4310/#/) 和 [本机播放页](http://127.0.0.1:4310/#/display)。点击「发布到播放端」更新快照。跨机器连接请配置 [HTTPS 和独立令牌](server/README.md#远程播放)。文件名含 `client` 的桌面客户端可以[只读连接该服务](desktop/README.md#连接另一台播放服务)，未指定地址时使用自带的本地服务。
 
 各版本的画布库相互独立。从任一版本导出 JSON，在另一版本中「导入」并保存即可迁移。应用不会把个人画布上传到 GitHub。
+
+## 放置自己的网页游戏
+
+单机版提供 **8 个本机游戏插槽**。安装包和预设均不包含游戏，不会自动下载。使用交互播放窗口操作游戏，鼠标穿透的桌面层只显示提示。
+
+1. **单机桌面应用**中点击「网页游戏」，选择包含 `index.html` 的可信静态游戏文件夹。游戏及其资源保留在原目录，不复制进画布。原生单机版不允许游戏访问外网。
+2. **单文件 HTML** 中在同一入口填写允许嵌入的 HTTPS 游戏网址，或本机 `http://localhost:端口/` 地址。访问在线游戏时需要联网，目标网站的隐私规则和浏览器的跨站存储限制仍然适用。
+3. 点击「新建游戏画布」，或者在现有画布中插入「网页游戏」组件，选择插槽，调整位置和大小。点击「在本机播放」并确认，再点击「启动游戏」。右上角可重载、切换全屏或退出。
+
+游戏由用户另行提供。只支持静态网页游戏，不直接运行 EXE 或需要后端的游戏服务。导出的游戏元素只记录插槽编号，不携带本机目录、地址或游戏存档。换设备后需重新绑定。游戏存档与画布存储分开，移动目录前请使用游戏自己的存档功能。游戏图层不向服务器版同步。
 
 ## 从源码启动
 
@@ -43,6 +53,6 @@ npm start
 
 ## 数据与许可
 
-单机版不监听端口。服务器版默认仅监听本机。共享电脑上请设置管理令牌。场景只允许内嵌图片和经过过滤的静态 HTML。默认播放器不运行场景脚本，不提交表单。按钮事件和动态变量可由集成方通过渲染器接口提供。
+单机版不监听端口。服务器版默认仅监听本机。共享电脑上请设置管理令牌。普通图片和静态 HTML 组件保持离线限制，画布 JSON 不直接执行用户脚本。单机版另有隔离的游戏图层，只有用户绑定来源并明确启动后才会运行外部游戏。按钮事件和动态变量可由集成方通过渲染器接口提供。
 
 本项目的服务端、客户端和预设画布采用 [MIT 许可证](LICENSE)。第三方组件的许可说明见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。桌面发行包另附 Electron 与 Chromium 许可文件。

@@ -1,3 +1,7 @@
+import { Gamepad2 } from 'lucide-react';
+import { standalone } from '../edition';
+import { GameFrame } from '../GameFrame';
+import { gameSlot } from './gameSlot';
 import { DesktopWidget } from './widgets';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { desktopBridge } from './widgets/bus';
@@ -371,6 +375,35 @@ export function SceneRenderer({
             unavailableCanvasValue
           );
           break;
+        case 'web_game': {
+          const slot = gameSlot(node.data);
+          body =
+            standalone && interactive && slot ? (
+              <GameFrame slot={slot} />
+            ) : (
+              <div
+                role="img"
+                aria-label={'网页游戏 · 插槽 ' + (slot ?? '—')}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'grid',
+                  placeContent: 'center',
+                  justifyItems: 'center',
+                  gap: '0.55em',
+                  background: 'radial-gradient(ellipse at 50% 30%, #263d68, #101928 80%)',
+                  boxShadow: 'inset 0 0 0 2px #7db0ff66',
+                  color: '#e5f1ff',
+                  font: '500 24px system-ui,sans-serif',
+                }}
+              >
+                <Gamepad2 size={56} strokeWidth={1.6} aria-hidden="true" />
+                <strong>网页游戏 · 插槽 {slot ?? '—'}</strong>
+                <small>{standalone ? '预览时加载' : '仅单机版可用'}</small>
+              </div>
+            );
+          break;
+        }
         case 'frame':
           body = node.html ? (
             <iframe

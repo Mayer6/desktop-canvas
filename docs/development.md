@@ -17,7 +17,7 @@
 
 ## 单机版
 
-运行 `npm run build:standalone` 生成可直接分发的 `dist/standalone/index.html` 和原生端使用的 `dist/validator.mjs`。HTML 内联了预设、缩略图、脚本、样式和许可声明，通过 CSP 禁止网络连接。直接打开文件即可试用。运行 `npm run standalone` 启动原生单机版。它以应用内协议加载同一份 HTML，无需 HTTP 端口。
+运行 `npm run build:standalone` 生成可直接分发的 `dist/standalone/index.html` 和原生端使用的 `dist/validator.mjs`。HTML 内联了预设、缩略图、脚本、样式和许可声明，通过 CSP 限制主界面联网。单文件网页版的游戏子框架仅在用户绑定来源并启动后加载。直接打开文件即可试用。运行 `npm run standalone` 启动原生单机版。它以应用内协议加载同一份 HTML，无需 HTTP 端口。
 
 单机版使用 [IndexedDB 存储适配器](../client/src/offline.ts)，与服务器版沿用相同的修订冲突规则和播放快照语义。禁止本地存储时应用会报错，不会把临时数据当成已保存的作品。
 
@@ -30,6 +30,7 @@ npm run test:desktop
 npm run test:e2e
 npm run test:desktop:smoke
 npm run test:standalone
+npm run test:games
 ~~~
 
 浏览器测试优先使用 Playwright 的 Chromium，也可使用系统 Chrome 或指定 `CHROME_PATH`。若未安装浏览器，可先运行 `npx playwright install chromium`。Electron 冒烟测试需要图形会话，它创建临时画布库并在测试结束后清理。测试不需要线上服务。

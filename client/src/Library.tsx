@@ -11,6 +11,7 @@ import {
   Expand,
   FilePlus2,
   FolderOpen,
+  Gamepad2,
   Import,
   Layers3,
   LogOut,
@@ -40,6 +41,7 @@ import {
   type Preset,
   type Source,
 } from './api';
+import { GameManager } from './GameManager';
 import { Logo, Modal } from './ui';
 
 type Props = {
@@ -117,7 +119,9 @@ export function Library({
 }: Props) {
   const [mine, setMine] = useState(() => canvases.some((c) => c.id === active));
   const [query, setQuery] = useState('');
-  const [dialog, setDialog] = useState<'help' | 'player' | 'delete' | 'stop' | null>(null);
+  const [dialog, setDialog] = useState<'games' | 'help' | 'player' | 'delete' | 'stop' | null>(
+    null,
+  );
   const [copied, setCopied] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -165,6 +169,17 @@ export function Library({
         <div className="wrap shell-inner">
           <Logo />
           <div className="shell-actions">
+            {standalone && (
+              <button
+                className="link-button game-open"
+                aria-label="网页游戏"
+                title="网页游戏"
+                onClick={() => setDialog('games')}
+              >
+                <Gamepad2 />
+                <span>网页游戏</span>
+              </button>
+            )}
             <button
               aria-label={standalone ? '本机播放管理' : '播放端管理'}
               className="link-button connection"
@@ -448,6 +463,9 @@ export function Library({
           </section>
         )}
       </main>
+      {standalone && dialog === 'games' && (
+        <GameManager close={() => setDialog(null)} create={edit} />
+      )}
       {dialog === 'delete' && item && isDoc(item) && (
         <Modal title="删除画布" close={() => setDialog(null)}>
           <p>

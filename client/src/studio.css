@@ -1237,3 +1237,127 @@ button svg:not([width]),
     display: none;
   }
 }
+.game-open {
+  font-size: 13px;
+}
+.modal:has(.games) {
+  width: min(500px, calc(100% - 24px));
+}
+.games p {
+  font-size: 13px;
+}
+.game-slots {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 18px 0;
+}
+.game-slots button {
+  background: #111419;
+  border: 1px solid #363d48;
+  height: 38px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+.game-slots button:hover,
+.game-slots button[aria-pressed='true'] {
+  background: #8ceccb18;
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.game-slots button[data-used='true']::before {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.game-line,
+.game-folder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.game-line h3 {
+  font-size: 14px;
+}
+.games > .game-line {
+  min-height: 28px;
+  margin-bottom: 6px;
+}
+.choose-game {
+  width: 100%;
+}
+.game-folders {
+  margin-top: 14px;
+  max-height: 190px;
+  overflow: auto;
+  background: #101317;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 4px 10px;
+}
+.game-folder {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 10px 0;
+}
+.game-folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-folder[aria-pressed='true'],
+.game-folder:hover,
+.games .game-notice {
+  color: var(--mint);
+}
+.game-revoke {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+.games .game-notice {
+  margin-top: 12px;
+}
+@media (max-width: 850px) {
+  .game-open span {
+    display: none;
+  }
+  .game-open {
+    padding: 0 4px;
+  }
+  .editor-actions .icon-btn {
+    width: 26px;
+    padding: 0 3px;
+  }
+}
+@media (min-width: 466px) and (max-width: 510px) {
+  .shell-bar:has(.game-open) .shell-actions .primary span {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .shell-bar:has(.game-open) .shell-actions {
+    gap: 0;
+  }
+  .shell-bar:has(.game-open) .brand img,
+  .shell-bar:has(.game-open) .connection .led {
+    display: none;
+  }
+  .game-slots {
+    gap: 3px;
+  }
+  .game-slots button {
+    height: 32px;
+  }
+  .games .action {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}

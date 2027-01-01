@@ -1,3 +1,4 @@
+import { gameSlot } from '../gameSlot';
 // Pure scene operations used by the editor. Coordinates follow the scene
 // contract: percentages of the parent box (roots: of the page). "World"
 // boxes are page percentages; transforms that cross parents convert through
@@ -100,6 +101,7 @@ export function elementLabel(e: CanvasElement): string {
   const text = (e.text ?? '').split('\n')[0].trim();
   if (text && e.type !== 'icon') return text.length > 24 ? text.slice(0, 23) + '…' : text;
   if (e.type === 'frame' && e.html !== undefined) return 'HTML';
+  if (e.type === 'web_game') return '网页游戏 · 插槽 ' + (gameSlot(e.data) ?? '—');
   return componentLabels[e.type];
 }
 

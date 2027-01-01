@@ -20,6 +20,17 @@ if (process.isMainFrame) {
     mode,
     standalone: process.argv.includes('--canvas-standalone'),
     remote: process.argv.includes('--canvas-remote'),
+    ...(process.argv.includes('--canvas-standalone')
+      ? {
+          listGames: () => ipcRenderer.invoke('canvas:list-games'),
+          ...(mode === 'editor'
+            ? {
+                pickGame: () => ipcRenderer.invoke('canvas:pick-game'),
+                forgetGame: (id) => ipcRenderer.invoke('canvas:forget-game', id),
+              }
+            : {}),
+        }
+      : {}),
     webview: {
       addEventListener(type, listener) {
         if (type === 'message' && typeof listener === 'function' && listeners.size < 8) {

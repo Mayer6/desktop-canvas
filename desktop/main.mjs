@@ -42,6 +42,16 @@ if (standalone) {
   // the application is moved. No HTTP listener, file:// access or CORS bypass.
   protocol.registerSchemesAsPrivileged([
     { scheme: 'canvas-app', privileges: { standard: true, secure: true } },
+    {
+      scheme: 'canvas-game',
+      privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true,
+        corsEnabled: true,
+        stream: true,
+      },
+    },
   ]);
 }
 const preload = fileURLToPath(new URL('./preload.cjs', import.meta.url));
@@ -72,7 +82,7 @@ if (explicitData) {
   app.setPath('sessionData', dir);
 }
 
-let server, origin, remoteReader, editor, display;
+let server, origin, remoteReader, editor, display, games, gameRules;
 let shuttingDown = false;
 const adminToken = randomBytes(32).toString('base64url');
 const viewerToken = randomBytes(32).toString('base64url');
@@ -86,7 +96,7 @@ function policy(scriptSource) {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     standalone ? "connect-src 'none'" : "connect-src 'self'",
-    "frame-src 'self'",
+    standalone ? "frame-src 'self' canvas-game:" : "frame-src 'self'",
     "frame-ancestors 'none'",
     "form-action 'none'",
   ].join('; ');
@@ -98,18 +108,36 @@ function prepareSession(mode) {
   const ses = session.fromPartition(standalone ? 'persist:canvas-standalone' : 'canvas-' + mode, {
     cache: false,
   });
-  const permit = (contents, type) =>
-    windows.get(contents)?.mode !== 'wallpaper' && type === 'fullscreen';
-  ses.setPermissionCheckHandler((contents, permission) => permit(contents, permission));
-  ses.setPermissionRequestHandler((contents, permission, done) =>
-    done(permit(contents, permission)),
+  const permit = (contents, type, details) => {
+    const record = windows.get(contents);
+    if (!record || record.mode === 'wallpaper') return false;
+    if (type === 'fullscreen') return true;
+    return (
+      type === 'pointerLock' &&
+      standalone &&
+      record.win.isFocused() &&
+      Date.now() - record.lastClick < 1200 &&
+      !details.isMainFrame &&
+      Boolean(gameRules.gameAsset(details.requestingUrl)?.document)
+    );
+  };
+  ses.setPermissionCheckHandler((contents, permission, _origin, details) =>
+    permit(contents, permission, details),
+  );
+  ses.setPermissionRequestHandler((contents, permission, done, details) =>
+    done(permit(contents, permission, details)),
   );
   ses.setDisplayMediaRequestHandler((_request, done) => done({}));
   ses.webRequest.onBeforeRequest((details, done) => {
+    if (standalone && details.url.startsWith('canvas-game:')) {
+      return done({ cancel: !gameRules.allowGameRequest(details) });
+    }
     const local = localRequest(details.url, origin, mode, details.method);
     done({ cancel: !local || details.resourceType === 'subFrame' });
   });
   if (standalone) {
+    ses.on('will-download', (event) => event.preventDefault());
+    ses.protocol.handle('canvas-game', (request) => games.respond(request));
     ses.protocol.handle('canvas-app', async (request) => {
       if (!localRequest(request.url, origin, mode, request.method))
         return new Response(null, { status: 404 });
@@ -270,6 +298,40 @@ async function saveScene(record, name, json, validateScene) {
 }
 
 function registerBridge(validateScene) {
+  if (standalone) {
+    ipcMain.handle('canvas:list-games', (event) => (sender(event) ? games.list() : []));
+    ipcMain.handle('canvas:pick-game', async (event) => {
+      const record = sender(event);
+      if (record?.mode !== 'editor' || record.picking || !record.win.isFocused()) return null;
+      record.picking = true;
+      try {
+        const { canceled, filePaths } = await dialog.showOpenDialog(record.win, {
+          title: '选择可信的本地网页游戏专用文件夹（含 index.html）',
+          buttonLabel: '允许从此文件夹加载游戏',
+          properties: ['openDirectory', 'dontAddToRecent'],
+        });
+        if (canceled || filePaths.length !== 1 || record.win.isDestroyed()) return null;
+        return await games.add(filePaths[0]);
+      } catch {
+        throw new Error(
+          '无法添加游戏。请选择包含 index.html 的本地游戏专用文件夹，不支持符号链接。',
+        );
+      } finally {
+        record.picking = false;
+      }
+    });
+    ipcMain.handle('canvas:forget-game', async (event, id) => {
+      const record = sender(event);
+      if (record?.mode !== 'editor' || !record.win.isFocused() || typeof id !== 'string')
+        throw new Error('请从画布库管理本机游戏');
+      try {
+        await games.forget(id);
+      } catch {
+        throw new Error('本机游戏清单更新失败');
+      }
+    });
+  }
+
   ipcMain.handle('canvas:export', (event, name, json) =>
     saveScene(sender(event), name, json, validateScene),
   );
@@ -367,6 +429,11 @@ function createWindow(mode) {
 
   const contents = win.webContents;
   windows.set(contents, { win, mode, ready: false, lastReady: 0 });
+  if (standalone)
+    contents.on('before-mouse-event', (_event, input) => {
+      const record = windows.get(contents);
+      if (record && input.type === 'mouseDown') record.lastClick = Date.now();
+    });
   if (isEditor) {
     contents.on('will-prevent-unload', (event) => {
       const response = dialog.showMessageBoxSync(win, {
@@ -384,6 +451,7 @@ function createWindow(mode) {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-attach-webview', (event) => event.preventDefault());
   contents.on('will-frame-navigate', (event) => {
+    if (standalone && gameRules.allowGameNavigation(event)) return;
     if (event.isMainFrame ? !trustedPage(event.url, origin) : event.url !== 'about:srcdoc')
       event.preventDefault();
   });
@@ -516,6 +584,8 @@ async function start() {
     throw new Error('远程播放设置不正确，检查 CANVAS_REMOTE_URL 和只读令牌。');
   if (standalone) {
     const { validateScene } = await import('../dist/validator.mjs');
+    gameRules = await import('./games.mjs');
+    games = await gameRules.gameLibrary(app.getPath('userData'));
     origin = standaloneOrigin;
     registerBridge(validateScene);
   } else {

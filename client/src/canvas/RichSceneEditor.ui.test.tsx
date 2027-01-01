@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { standalone } from '../edition';
 import { RichSceneEditor } from './RichSceneEditor';
 import {
   addScenePage,
@@ -10,6 +11,7 @@ import {
 } from './sceneModel';
 import type { CanvasScene } from './scene';
 
+const insertableTypes = componentTypes.filter((t) => standalone || t !== 'web_game');
 const empty = (): CanvasScene => canvasScene({ elements: [] });
 const noop = () => {};
 const header = (html: string) =>
@@ -56,7 +58,8 @@ describe('RichSceneEditor workspace UI', () => {
   it('opens on the insert panel with one control per component, including static HTML', () => {
     const html = renderToStaticMarkup(<RichSceneEditor scene={empty()} onChange={noop} />);
     expect(html).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*title="插入"/);
-    for (const type of componentTypes) {
+    expect(html.includes('aria-label="插入网页游戏"')).toBe(standalone);
+    for (const type of insertableTypes) {
       const label = `插入${componentLabels[type]}`;
       expect(html.split(`aria-label="${label}"`), label).toHaveLength(2);
       expect(button(html, label)).toContain('<svg');
@@ -92,7 +95,7 @@ describe('RichSceneEditor workspace UI', () => {
     }
     for (const label of [
       '添加页面',
-      ...componentTypes.map((type) => `插入${componentLabels[type]}`),
+      ...insertableTypes.map((type) => `插入${componentLabels[type]}`),
       '插入静态 HTML',
     ])
       expect(button(html, label), label).toContain('disabled=""');
@@ -120,7 +123,7 @@ describe('RichSceneEditor workspace UI', () => {
     ];
     const html = renderToStaticMarkup(<RichSceneEditor scene={scene} onChange={noop} />);
     for (const label of [
-      ...componentTypes.map((type) => `插入${componentLabels[type]}`),
+      ...insertableTypes.map((type) => `插入${componentLabels[type]}`),
       '插入静态 HTML',
       '添加文字',
     ])

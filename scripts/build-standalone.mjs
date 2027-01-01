@@ -39,7 +39,7 @@ if (!hashes.length) throw new Error('Missing standalone script');
 const csp =
   "default-src 'none'; script-src " +
   hashes.join(' ') +
-  "; style-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'";
+  "; style-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' about: canvas-game: https: http://127.0.0.1:* http://localhost:*; connect-src 'none'; base-uri 'none'; form-action 'none'";
 const license = (
   await Promise.all(['LICENSE', 'THIRD-PARTY-NOTICES.txt'].map((p) => readFile(p, 'utf8')))
 )

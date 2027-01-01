@@ -24,6 +24,8 @@ import {
   RotateCw,
   Ungroup,
 } from 'lucide-react';
+import { standalone } from '../../edition';
+import { gameSlot, gameSlots } from '../gameSlot';
 import type { CanvasElement, CanvasScene } from '../scene';
 import { componentLabels, fontFamilies, validateElementData } from '../sceneModel';
 import { ImageField } from './ImageField';
@@ -104,6 +106,7 @@ export const pagePresets = [
   { label: '1080 × 1920 竖屏', width: 1080, height: 1920 },
 ] as const;
 const noTypography = new Set<CanvasElement['type']>([
+  'web_game',
   'desktop_icons',
   'system_monitor',
   'backdrop',
@@ -117,6 +120,7 @@ const noTypography = new Set<CanvasElement['type']>([
   'frame',
 ]);
 const noText = new Set<CanvasElement['type']>([
+  'web_game',
   'image',
   'frame',
   'shape',
@@ -700,6 +704,8 @@ export function Inspector({
     fh = (frame.height * page.height) / 100;
   const elementLocked = isLocked(scene, e.id);
   const problem = elementProblem(e);
+  const region =
+    !e.parent_id && e.region_id ? scene.regions?.find((r) => r.id === e.region_id) : undefined;
   const edit = (change: Partial<CanvasElement>, coalesce?: string) =>
     commit(
       patchElements(scene, [e.id], (n) => ({ ...n, ...change })),
@@ -888,6 +894,45 @@ export function Inspector({
               </label>
             )
           )}
+          {standalone && e.type === 'web_game' && (
+            <>
+              <label className="cv-field">
+                <span>游戏插槽</span>
+                <select
+                  aria-label="游戏插槽"
+                  value={gameSlot(e.data) ?? '1'}
+                  disabled={disabled || elementLocked}
+                  onChange={(event) => edit({ data: { slot: event.currentTarget.value } })}
+                >
+                  {gameSlots.map((slot) => (
+                    <option key={slot} value={slot}>
+                      插槽 {slot}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="cv-image-picker"
+                disabled={disabled || elementLocked}
+                onClick={() =>
+                  commitGeometry(
+                    patchElements(scene, [e.id], (n) => ({
+                      ...n,
+                      x: region?.x ?? 0,
+                      y: region?.y ?? 0,
+                      width: region?.width ?? 100,
+                      height: region?.height ?? 100,
+                      style: { ...n.style, rotation: 0 },
+                    })),
+                  )
+                }
+              >
+                {e.parent_id ? '铺满组合' : region ? '铺满区域' : '铺满页面'}
+              </button>
+              <p className="cv-hint">预览或播放时读取本机插槽。画布只保存编号。</p>
+            </>
+          )}
           {e.type === 'image' && (
             <ImageField
               key={e.id}
@@ -963,51 +1008,53 @@ export function Inspector({
       </Section>
       {typography}
       {appearance}
-      <Section id="data" title="数据绑定" defaultOpen={false}>
-        <p className="cv-hint">
-          动态字段需由自定义播放器传入。默认播放器只读取组件的静态数据，未提供的字段显示为“不可用”。
-        </p>
-        {(Object.keys(bindingLabels) as (keyof typeof bindingLabels)[]).map((k) => (
-          <label className="cv-field" key={k}>
-            <span>{bindingLabels[k]}</span>
-            <input
-              value={e.bindings?.[k] ?? ''}
-              placeholder="api.source.field"
-              spellCheck={false}
-              disabled={disabled}
-              onChange={(event) => {
-                const bindings = { ...e.bindings };
-                if (event.target.value) bindings[k] = event.target.value;
-                else delete bindings[k];
-                edit(
-                  { bindings: Object.keys(bindings).length ? bindings : undefined },
-                  `bind:${e.id}:${k}`,
-                );
-              }}
+      {e.type !== 'web_game' && (
+        <Section id="data" title="数据绑定" defaultOpen={false}>
+          <p className="cv-hint">
+            动态字段需由自定义播放器传入。默认播放器只读取组件的静态数据，未提供的字段显示为“不可用”。
+          </p>
+          {(Object.keys(bindingLabels) as (keyof typeof bindingLabels)[]).map((k) => (
+            <label className="cv-field" key={k}>
+              <span>{bindingLabels[k]}</span>
+              <input
+                value={e.bindings?.[k] ?? ''}
+                placeholder="api.source.field"
+                spellCheck={false}
+                disabled={disabled}
+                onChange={(event) => {
+                  const bindings = { ...e.bindings };
+                  if (event.target.value) bindings[k] = event.target.value;
+                  else delete bindings[k];
+                  edit(
+                    { bindings: Object.keys(bindings).length ? bindings : undefined },
+                    `bind:${e.id}:${k}`,
+                  );
+                }}
+              />
+            </label>
+          ))}
+          {!['text', 'image', 'icon', 'frame', 'shape', 'time', 'group', 'form', 'button'].includes(
+            e.type,
+          ) && (
+            <JSONField
+              label="数据 JSON"
+              draft={jsonDrafts[draftKey('data')]}
+              setDraft={setDraft('data')}
+              value={e.data}
+              onChange={(data) => editJSON('data', data)}
             />
-          </label>
-        ))}
-        {!['text', 'image', 'icon', 'frame', 'shape', 'time', 'group', 'form', 'button'].includes(
-          e.type,
-        ) && (
-          <JSONField
-            label="数据 JSON"
-            draft={jsonDrafts[draftKey('data')]}
-            setDraft={setDraft('data')}
-            value={e.data}
-            onChange={(data) => editJSON('data', data)}
-          />
-        )}
-        {e.type === 'table' && (
-          <JSONField
-            label="列 JSON"
-            draft={jsonDrafts[draftKey('columns')]}
-            setDraft={setDraft('columns')}
-            value={e.columns}
-            onChange={(columns) => editJSON('columns', columns)}
-          />
-        )}
-      </Section>
+          )}
+          {e.type === 'table' && (
+            <JSONField
+              label="列 JSON"
+              draft={jsonDrafts[draftKey('columns')]}
+              setDraft={setDraft('columns')}
+              value={e.columns}
+              onChange={(columns) => editJSON('columns', columns)}
+            />
+          )}
+        </Section>
+      )}
       {interactive && (
         <Section id="interaction" title="交互">
           <p className="cv-hint">

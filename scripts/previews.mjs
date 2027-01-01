@@ -31,12 +31,13 @@ const bundle = await build({
     resolveDir: root,
     loader: 'tsx',
   },
+  loader: { '.css': 'empty' },
   jsx: 'automatic',
   platform: 'browser',
   bundle: true,
   format: 'iife',
   write: false,
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: { 'import.meta.env': '{}', 'process.env.NODE_ENV': '"production"' },
 });
 
 async function launch() {

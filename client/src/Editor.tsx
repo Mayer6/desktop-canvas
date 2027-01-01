@@ -1,6 +1,16 @@
 import { standalone } from './edition';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CopyPlus, Download, Expand, Radio, Redo2, Save, Undo2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Gamepad2,
+  CopyPlus,
+  Download,
+  Expand,
+  Radio,
+  Redo2,
+  Save,
+  Undo2,
+} from 'lucide-react';
 import { RichSceneEditor } from './canvas/RichSceneEditor';
 import {
   changeCanvas,
@@ -10,6 +20,7 @@ import {
   type SceneHistory,
 } from './canvas/scene';
 import { api, ApiError, downloadScene, host, message, type CanvasDoc, type Content } from './api';
+import { GameManager } from './GameManager';
 import { Stage } from './Player';
 import { Modal } from './ui';
 
@@ -41,7 +52,7 @@ export default function Editor({
   }));
   const [busy, setBusy] = useState(false);
   const [valid, setValid] = useState(true);
-  const [confirm, setConfirm] = useState<'leave' | 'publish' | 'conflict' | null>(null);
+  const [confirm, setConfirm] = useState<'games' | 'leave' | 'publish' | 'conflict' | null>(null);
   const [preview, setPreview] = useState(false);
   const closePreview = useCallback(() => setPreview(false), []);
   const last = useRef<{ key?: string; at: number }>({ at: 0 });
@@ -168,6 +179,17 @@ export default function Editor({
                     : '已保存'}
           </small>
           <div className="row editor-actions">
+            {standalone && (
+              <button
+                className="icon-btn"
+                aria-label="网页游戏"
+                title="网页游戏"
+                disabled={busy}
+                onClick={() => setConfirm('games')}
+              >
+                <Gamepad2 />
+              </button>
+            )}
             <button
               className="icon-btn"
               aria-label="撤销"
@@ -235,6 +257,17 @@ export default function Editor({
         />
       </div>
       {preview && <Stage item={current} preview exit={closePreview} />}
+      {standalone && confirm === 'games' && (
+        <GameManager
+          initialSlot={
+            (
+              history.present.elements.find((e) => e.type === 'web_game')?.data as
+                { slot?: string } | undefined
+            )?.slot
+          }
+          close={() => setConfirm(null)}
+        />
+      )}
       {confirm === 'leave' && (
         <Modal title="保存修改？" close={() => setConfirm(null)}>
           <p>「{name || '未命名画布'}」有未保存的修改。离开后将丢失这些修改。</p>

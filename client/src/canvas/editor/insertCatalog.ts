@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Clock,
   Code,
+  Gamepad2,
   Gauge,
   GraduationCap,
   Group,
@@ -45,6 +46,7 @@ import {
   Grid3x3,
   type LucideIcon,
 } from 'lucide-react';
+import { standalone } from '../../edition';
 import type { CanvasElement } from '../scene';
 import { componentLabels, newSceneElement } from '../sceneModel';
 
@@ -217,6 +219,7 @@ export const catalog: CatalogSection[] = [
         },
         'picture photo 照片',
       ),
+      ...(standalone ? [base('web_game', Gamepad2, [960, 540], undefined, 'game slot 插槽')] : []),
       base('frame', Code, [640, 400], undefined, 'html code 静态 代码'),
       base(
         'icon',
@@ -666,9 +669,10 @@ export const catalog: CatalogSection[] = [
 ];
 export const catalogItems = catalog.flatMap((s) => s.items);
 /** One icon per component type (layers, inspector headers). */
-export const typeIcons = Object.fromEntries(
-  catalogItems.filter((i) => i.key === i.type).map((i) => [i.type, i.icon]),
-) as Record<CanvasElement['type'], LucideIcon>;
+export const typeIcons = Object.fromEntries([
+  ['web_game', Gamepad2],
+  ...catalogItems.filter((i) => i.key === i.type).map((i) => [i.type, i.icon]),
+]) as Record<CanvasElement['type'], LucideIcon>;
 export const findCatalogItem = (key: string) => catalogItems.find((i) => i.key === key);
 
 /** Build an element sized in page pixels; position is decided by the caller. */

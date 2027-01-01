@@ -164,6 +164,12 @@ export async function importScene(file: File): Promise<Content> {
   } catch {
     throw new Error('无法解析文件，请选择画布 JSON。');
   }
+  if (
+    !standalone &&
+    Array.isArray((data?.scene ?? data)?.elements) &&
+    (data.scene ?? data).elements.some((el: { type?: string } | null) => el?.type === 'web_game')
+  )
+    throw new Error('游戏画布仅可导入单机版。');
   try {
     const scene = validateScene(data?.scene ?? data);
     return {

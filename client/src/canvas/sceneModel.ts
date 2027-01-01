@@ -8,10 +8,12 @@ import type { CanvasElement, CanvasScene, CanvasRegion } from './scene';
 import { validateRichText } from './richText';
 import { validWidgetData } from './widgets/validate';
 import { isCanvasImage } from './image';
+import { gameSlot } from './gameSlot';
 export const componentTypes = [
   'text',
   'image',
   'frame',
+  'web_game',
   'icon',
   'shape',
   'time',
@@ -46,6 +48,7 @@ export const componentLabels: Record<CanvasElement['type'], string> = {
   text: '文字',
   image: '图片',
   frame: '静态 HTML',
+  web_game: '网页游戏',
   icon: '图标',
   shape: '形状',
   time: '时间',
@@ -171,6 +174,10 @@ const scalar = (value: unknown) =>
 export function validateElementData(
   e: Pick<CanvasElement, 'type' | 'data' | 'columns' | 'options'>,
 ) {
+  if (e.type === 'web_game') {
+    if (!gameSlot(e.data) || e.options !== undefined || e.columns !== undefined) fail();
+    return;
+  }
   if (e.options !== undefined && !Array.isArray(e.options)) fail();
   if (e.columns !== undefined && !Array.isArray(e.columns)) fail();
   if (
@@ -323,6 +330,14 @@ export function validateScene(scene: CanvasScene): CanvasScene {
     for (const ref of [e.parent_id, e.page_id, e.region_id]) {
       if (ref !== undefined && !validID(ref)) fail();
     }
+    if (
+      e.type === 'web_game' &&
+      (e.bindings !== undefined ||
+        e.text !== undefined ||
+        e.required !== undefined ||
+        e.max_length !== undefined)
+    )
+      fail();
     if (e.required !== undefined && typeof e.required !== 'boolean') fail();
     if (e.bindings !== undefined)
       keys(e.bindings, ['text', 'value', 'color', 'background', 'visible', 'rows']);
@@ -521,6 +536,7 @@ export function newSceneElement(
   };
   if (type === 'text' || type === 'memo') e.text = componentLabels[type];
   if (type === 'icon') e.icon = 'info';
+  if (type === 'web_game') e.data = { slot: '1' };
   if (type === 'frame')
     e.html = '<section style="padding:24px;color:#ffffff"><h2>HTML</h2></section>';
   if (type === 'button' || type === 'form') e.action_id = 'confirm';

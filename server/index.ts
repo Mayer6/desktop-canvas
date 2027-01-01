@@ -37,7 +37,10 @@ function draft({ name, scene }: Record<string, unknown>) {
   )
     throw new ApiError(400, 'invalid_name', '画布名称应包含 1 至 120 个可显示字符');
   try {
-    return { name: name.trim(), scene: validateScene(scene as CanvasScene) };
+    const checked = validateScene(scene as CanvasScene);
+    if (checked.elements.some((el) => el.type === 'web_game'))
+      throw new Error('本地游戏仅限单机版');
+    return { name: name.trim(), scene: checked };
   } catch {
     throw new ApiError(400, 'invalid_scene', '画布内容不符合场景格式或超过大小限制');
   }

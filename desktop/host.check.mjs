@@ -290,3 +290,61 @@ test('standalone origin serves exactly one trusted local page and no API', () =>
   }
   assert(!localRequest(standaloneOrigin + '/', standaloneOrigin, 'editor', 'POST'));
 });
+
+test('local games use stable isolated IDs, serve only game assets and forget paths', async (t) => {
+  const { gameLibrary, allowGameNavigation, allowGameRequest } = await import('./games.mjs');
+  const { mkdtemp, mkdir, writeFile, rm, readFile, symlink, link } =
+    await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = await mkdtemp(join(tmpdir(), 'canvas-local-library-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const game = join(root, 'sample'),
+    other = join(root, 'another');
+  for (const dir of [game, other]) {
+    await mkdir(dir);
+    await writeFile(join(dir, 'index.html'), '<title>Local Test</title>');
+  }
+  await writeFile(join(game, 'draw.js'), 'const ready=true');
+  const lib = await gameLibrary(root);
+  const a = await lib.add(game),
+    b = await lib.add(other);
+  assert.match(a.id, /^[a-f0-9]{32}$/);
+  assert.notEqual(a.id, b.id);
+  assert.deepEqual(a, { id: a.id, name: 'Local Test' });
+  assert.deepEqual((await gameLibrary(root)).list(), [a, b]);
+  const origin = 'canvas-game://' + a.id;
+  const get = (p) => lib.respond({ method: 'GET', url: origin + '/' + p });
+  assert.equal(await (await get('draw.js?v=5')).text(), 'const ready=true');
+  assert.match((await get('')).headers.get('content-security-policy'), /connect-src 'self'/);
+  for (const name of [
+    '.secret.js',
+    'credentials.json',
+    'private.js',
+    'notes.txt',
+    'package.json',
+  ]) {
+    await writeFile(join(game, name), 'unrelated');
+    assert.equal((await get(name)).status, 404);
+  }
+  if (process.platform !== 'win32') {
+    await symlink(other, join(game, 'alias'));
+    await symlink(join(other, 'index.html'), join(game, 'alias.html'));
+    await link(join(other, 'index.html'), join(game, 'hardlink.html'));
+    for (const rel of ['alias/index.html', 'alias.html', 'hardlink.html'])
+      assert.equal((await get(rel)).status, 404);
+  }
+  const url = origin + '/studio.html';
+  assert(allowGameNavigation({ url, initiator: { url: origin + '/index.html' } }));
+  assert(!allowGameNavigation({ url, isMainFrame: true }));
+  assert(
+    !allowGameNavigation({ url, initiator: { url: 'canvas-game://' + b.id + '/index.html' } }),
+  );
+  assert(!allowGameRequest({ url, method: 'GET', resourceType: 'mainFrame' }));
+  assert(!allowGameRequest({ url, method: 'POST', resourceType: 'subFrame' }));
+  await lib.forget(a.id);
+  assert.equal((await get('index.html')).status, 404);
+  assert.deepEqual(lib.list(), [b]);
+  assert(!(await readFile(join(root, 'local-games.json'), 'utf8')).includes(game));
+  assert.deepEqual(await lib.add(game), a);
+});
