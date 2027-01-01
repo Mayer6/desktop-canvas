@@ -9,29 +9,37 @@ import './notices.mjs';
 import { execPath } from 'node:process';
 execFileSync(execPath, ['scripts/presets.mjs', '--check'], { stdio: 'inherit' });
 
-const [platform = process.platform, arch = process.arch] = process.argv.slice(2);
+const [platform = process.platform, arch = process.arch] = process.argv
+  .slice(2)
+  .filter((arg) => arg !== '--standalone');
 const desktop = platform !== 'server';
+const standalone = desktop && process.argv.includes('--standalone');
 if (!['darwin', 'linux', 'win32', 'server'].includes(platform) || !['arm64', 'x64'].includes(arch))
   throw new Error('Unsupported build target');
 const manifest = JSON.parse(await readFile('package.json', 'utf8'));
 const output = resolve(process.env.CANVAS_OUT || 'out');
 await mkdir(output, { recursive: true });
 const dir = await mkdtemp(join(tmpdir(), 'desktop-canvas-'));
-const name = 'Desktop Canvas';
+const name = standalone ? 'Desktop Canvas Standalone' : 'Desktop Canvas';
 const version = manifest.version;
 async function include(src, dest = src) {
   await mkdir(join(dir, dest, '..'), { recursive: true });
   await copyFile(src, join(dir, dest));
 }
 try {
-  await include('dist/server.mjs');
-  await cp('dist/client', join(dir, 'dist/client'), {
-    recursive: true,
-    filter: (p) => !/[\\/]\./.test(p),
-  });
-  await include('presets/index.json');
-  const presets = JSON.parse(await readFile('presets/index.json', 'utf8'));
-  for (const p of presets) await include('presets/' + p.file);
+  if (standalone) {
+    await include('dist/standalone/index.html');
+    await include('dist/validator.mjs');
+  } else {
+    await include('dist/server.mjs');
+    await cp('dist/client', join(dir, 'dist/client'), {
+      recursive: true,
+      filter: (p) => !/[\\/]\./.test(p),
+    });
+    await include('presets/index.json');
+    const presets = JSON.parse(await readFile('presets/index.json', 'utf8'));
+    for (const p of presets) await include('presets/' + p.file);
+  }
   await include('LICENSE');
   await include('THIRD-PARTY-NOTICES.txt');
   if (!desktop) {
@@ -61,7 +69,7 @@ try {
       join(dir, 'package.json'),
       JSON.stringify(
         {
-          name: manifest.name,
+          name: standalone ? 'desktop-canvas-standalone' : manifest.name,
           productName: name,
           type: 'module',
           private: true,
@@ -81,14 +89,17 @@ try {
       platform,
       arch,
       name,
-      appBundleId: 'io.github.mayer6.desktopcanvas',
+      appBundleId: standalone
+        ? 'io.github.mayer6.desktopcanvas.standalone'
+        : 'io.github.mayer6.desktopcanvas',
       appVersion: version,
       electronVersion: manifest.devDependencies.electron,
       icon: resolve('desktop/icons/canvas'),
       asar: true,
       prune: false,
       overwrite: false,
-      executableName: platform === 'linux' ? 'desktop-canvas' : name,
+      executableName:
+        platform === 'linux' ? (standalone ? 'desktop-canvas-standalone' : 'desktop-canvas') : name,
       ...(platform === 'darwin' ? { appCategoryType: 'public.app-category.productivity' } : {}),
     });
     if (!path) throw new Error('输出目录已存在，请使用新的 CANVAS_OUT 目录。');

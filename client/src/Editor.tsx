@@ -1,3 +1,4 @@
+import { standalone } from './edition';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CopyPlus, Download, Expand, Radio, Redo2, Save, Undo2 } from 'lucide-react';
 import { RichSceneEditor } from './canvas/RichSceneEditor';
@@ -86,7 +87,7 @@ export default function Editor({
         onSaved(saved);
       }
       if (publish) await onPublish(saved);
-      else report('已保存「' + saved.name + '」');
+      else report((standalone ? '已保存到本机画布库「' : '已保存「') + saved.name + '」');
       if (exit) onBack();
     } catch (err) {
       if (err instanceof ApiError && (err.status === 404 || err.code === 'revision_conflict'))
@@ -161,7 +162,9 @@ export default function Editor({
                 : dirty
                   ? '未保存'
                   : already
-                    ? '已发布'
+                    ? standalone
+                      ? '本机播放中'
+                      : '已发布'
                     : '已保存'}
           </small>
           <div className="row editor-actions">
@@ -215,11 +218,11 @@ export default function Editor({
             {!host?.remote && (
               <button
                 className="action primary"
-                disabled={blocked || !!already}
+                disabled={blocked || (!standalone && !!already)}
                 onClick={() => setConfirm('publish')}
               >
                 <Radio />
-                {already ? '已发布' : '发布到播放端'}
+                {standalone ? '在本机播放' : already ? '已发布' : '发布到播放端'}
               </button>
             )}
           </div>
@@ -256,12 +259,17 @@ export default function Editor({
         </Modal>
       )}
       {confirm === 'publish' && (
-        <Modal title="发布到播放端" close={() => setConfirm(null)}>
+        <Modal title={standalone ? '在本机播放' : '发布到播放端'} close={() => setConfirm(null)}>
           <p>
-            将{dirty ? '保存并' : ''}发布「{name}」。
-            {published
-              ? '这会替换当前播放的「' + published.name + '」。'
-              : '所有已连接的播放端将同步显示。'}
+            将{dirty ? '保存并' : ''}
+            {standalone ? '在本机播放' : '发布'}「{name}」。
+            {standalone && already
+              ? ''
+              : published
+                ? '这会替换当前播放的「' + published.name + '」。'
+                : standalone
+                  ? ''
+                  : '所有已连接的播放端将同步显示。'}
           </p>
           <div className="row end">
             <button className="action" onClick={() => setConfirm(null)}>
@@ -274,7 +282,7 @@ export default function Editor({
                 void save(true);
               }}
             >
-              确认发布
+              {standalone ? '确认播放' : '确认发布'}
             </button>
           </div>
         </Modal>

@@ -1,3 +1,4 @@
+import { standalone } from './edition';
 import type { CanvasScene } from './canvas/scene';
 import { validateScene } from './canvas/sceneModel';
 
@@ -39,9 +40,11 @@ export function message(error: unknown) {
 }
 const sessionKey = (role: Mode) => 'desktop-canvas.' + role;
 export function token(role: Mode) {
+  if (standalone) return '';
   return sessionStorage.getItem(sessionKey(role)) ?? '';
 }
 export function setToken(role: Mode, value: string) {
+  if (standalone) return;
   if (value) sessionStorage.setItem(sessionKey(role), value);
   else sessionStorage.removeItem(sessionKey(role));
 }
@@ -53,6 +56,15 @@ async function request<T>(
   access = token('admin'),
   options?: { etag?: string; signal?: AbortSignal },
 ): Promise<{ body: T; etag?: string } | null> {
+  if (standalone) {
+    const { offlineRequest } = await import('./offline');
+    try {
+      return await offlineRequest<T>(path, method, data, options?.etag);
+    } catch (err) {
+      const issue = err as Error & { status?: number; code?: string };
+      throw new ApiError(issue.message || '本机存储操作失败', issue.status ?? 500, issue.code);
+    }
+  }
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (access) headers.Authorization = 'Bearer ' + access;
   if (data !== undefined) headers['Content-Type'] = 'application/json';

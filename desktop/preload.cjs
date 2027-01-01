@@ -18,6 +18,7 @@ if (process.isMainFrame) {
 
   contextBridge.exposeInMainWorld('desktopCanvas', {
     mode,
+    standalone: process.argv.includes('--canvas-standalone'),
     remote: process.argv.includes('--canvas-remote'),
     webview: {
       addEventListener(type, listener) {

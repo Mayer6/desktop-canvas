@@ -1,3 +1,4 @@
+import { standalone } from './edition';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Expand, LogOut, Minimize, MonitorPlay, Radio, X } from 'lucide-react';
 import { api, ApiError, host, message, setToken, token, type CanvasDoc, type Content } from './api';
@@ -62,8 +63,12 @@ export function Stage({
       ) : (
         <div className="center-state">
           <MonitorPlay size={46} strokeWidth={1.3} />
-          <h1>等待发布画布</h1>
-          <p>在画布库选择作品，点击「发布到播放端」，这里会自动更新。</p>
+          <h1>{standalone ? '等待选择画布' : '等待发布画布'}</h1>
+          <p>
+            {standalone
+              ? '在画布库选择作品，点击「在本机播放」。'
+              : '在画布库选择作品，点击「发布到播放端」，这里会自动更新。'}
+          </p>
           {!wallpaper && !host?.remote && (
             <button className="action" onClick={exit}>
               <ArrowLeft />
@@ -86,7 +91,7 @@ export function Stage({
           >
             {preview ? <X /> : <ArrowLeft />}
           </button>
-          <span className="stage-label">{item?.name ?? '播放端'}</span>
+          <span className="stage-label">{item?.name ?? (standalone ? '本机播放' : '播放端')}</span>
           {item && !preview && <Radio size={16} />}
           <button
             className="icon-btn"
@@ -96,7 +101,7 @@ export function Stage({
           >
             {fullscreen ? <Minimize /> : <Expand />}
           </button>
-          {!preview && token('viewer') && (
+          {!standalone && !preview && token('viewer') && (
             <button
               className="icon-btn"
               onClick={() => {
@@ -150,12 +155,12 @@ export function Player() {
         setIssue('');
       } catch (err) {
         if (stopped) return;
-        if (!host && err instanceof ApiError && [401, 403].includes(err.status)) {
+        if (!standalone && !host && err instanceof ApiError && [401, 403].includes(err.status)) {
           setItem(undefined);
           setLogin(true);
           return;
         }
-        setIssue('暂时无法同步，正在重试…');
+        setIssue(standalone ? message(err) : '暂时无法同步，正在重试…');
       }
       if (!stopped) timer = setTimeout(poll, 2500);
     };
@@ -177,6 +182,7 @@ export function Player() {
         }}
       />
     );
-  if (item === undefined && !issue) return <Loading>连接播放端…</Loading>;
+  if (item === undefined && !issue)
+    return <Loading>{standalone ? '正在读取本机画布…' : '连接播放端…'}</Loading>;
   return <Stage key={item?.id} item={item ?? null} issue={issue} exit={exit} />;
 }

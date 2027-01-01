@@ -1,3 +1,4 @@
+import { standalone } from './edition';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowLeft, KeyRound, LoaderCircle, X } from 'lucide-react';
 import { message, type Mode } from './api';
@@ -7,6 +8,7 @@ export function Logo() {
     <div className="brand">
       <img src="/icon.svg" alt="" width={36} height={36} />
       <strong>桌面画布</strong>
+      {standalone && <small className="local-badge">单机版</small>}
     </div>
   );
 }
@@ -135,7 +137,7 @@ export function ErrorScreen({ text, retry }: { text: string; retry: () => void }
       <Logo />
       <p role="alert">{text}</p>
       <button className="action" onClick={retry}>
-        重新连接
+        {standalone ? '重试' : '重新连接'}
       </button>
     </div>
   );

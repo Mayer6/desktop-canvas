@@ -48,18 +48,24 @@ export function modeFor(requested, platform = process.platform, env = process.en
   return 'fullscreen';
 }
 
+export const standaloneOrigin = 'canvas-app://local';
 export function trustedPage(value, origin) {
   try {
     const url = new URL(value);
-    return (
-      url.origin === origin && !url.username && !url.password && url.pathname === '/' && !url.search
-    );
+    // URL.origin is 'null' for custom protocols in Node. Compare the scheme
+    // and authority explicitly; never trust all opaque origins.
+    const correctOrigin =
+      origin === standaloneOrigin
+        ? url.protocol === 'canvas-app:' && url.host === 'local'
+        : url.origin === origin;
+    return correctOrigin && !url.username && !url.password && url.pathname === '/' && !url.search;
   } catch {
     return false;
   }
 }
 
 export function localRequest(value, origin, mode, method = 'GET') {
+  if (origin === standaloneOrigin) return method === 'GET' && trustedPage(value, origin);
   try {
     const url = new URL(value);
     if (url.origin !== origin || url.username || url.password) return false;

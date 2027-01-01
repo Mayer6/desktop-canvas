@@ -1210,3 +1210,30 @@ button svg:not([width]),
     animation: none;
   }
 }
+.local-badge {
+  background: #8ceccb14;
+  color: var(--mint);
+  border: 1px solid #8ceccb36;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.local-storage-note {
+  margin: -2px 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 465px) {
+  .shell-bar .brand:has(.local-badge) {
+    gap: 5px;
+  }
+  .local-badge {
+    font-size: 11px;
+    padding: 2px 5px;
+  }
+  .shell-bar:has(.local-badge) .shell-actions .primary span {
+    display: none;
+  }
+}

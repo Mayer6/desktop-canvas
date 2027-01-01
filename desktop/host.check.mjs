@@ -15,6 +15,7 @@ import {
   placeFor,
   remoteSettings,
   trustedPage,
+  standaloneOrigin,
 } from './host.mjs';
 
 const origin = 'http://127.0.0.1:4310';
@@ -265,4 +266,27 @@ test('only a validated scene can be written, using a safe JSON filename', () => 
   assert.throws(() => exportScene('hello', validate));
   assert.throws(() => exportScene('{"version":9}', validate));
   assert.throws(() => exportScene('z'.repeat(2 * 1024 * 1024 + 1), validate));
+});
+
+test('standalone origin serves exactly one trusted local page and no API', () => {
+  for (const path of ['/', '/#/', '/#/display']) {
+    assert(trustedPage(standaloneOrigin + path, standaloneOrigin));
+    assert(localRequest(standaloneOrigin + path, standaloneOrigin, 'editor'));
+  }
+  for (const value of [
+    'canvas-app://other/',
+    'canvas-app://local:4310/',
+    'canvas-app://user@local/',
+    'canvas-app://local/?a',
+    'canvas-app://local/api/display',
+    'canvas-app://local/index.html',
+    'http://127.0.0.1/',
+    'file://local/',
+    'other://local/',
+    'data:text/html,local',
+  ]) {
+    assert(!trustedPage(value, standaloneOrigin));
+    assert(!localRequest(value, standaloneOrigin, 'editor'));
+  }
+  assert(!localRequest(standaloneOrigin + '/', standaloneOrigin, 'editor', 'POST'));
 });

@@ -1,3 +1,4 @@
+import { standalone } from './edition';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, X } from 'lucide-react';
 import {
@@ -48,7 +49,7 @@ function Workspace() {
     } catch (e) {
       if (version !== lastLoad.current) return;
       if (key) throw e;
-      if (!host && e instanceof ApiError && [401, 403].includes(e.status)) {
+      if (!standalone && !host && e instanceof ApiError && [401, 403].includes(e.status)) {
         setAccess('login');
       } else {
         setError(message(e));
@@ -78,7 +79,10 @@ function Workspace() {
   async function publishDoc(doc: CanvasDoc) {
     const { canvas } = await api.publish(doc);
     setData((d) => d && { ...d, canvas });
-    report('已发布「' + doc.name + '」，播放端将自动同步。');
+    if (standalone) {
+      if (host) await host.openDisplay('window');
+      else location.hash = '#/display';
+    } else report('已发布「' + doc.name + '」，播放端将自动同步。');
   }
   async function run(fn: () => Promise<void>) {
     if (busy) return;
@@ -141,14 +145,23 @@ function Workspace() {
         </div>
       )}
       {pending && (
-        <Modal title="发布到播放端" close={() => setPending(undefined)}>
+        <Modal
+          title={standalone ? '在本机播放' : '发布到播放端'}
+          close={() => setPending(undefined)}
+        >
           <p>
-            {isDoc(pending)
-              ? '发布「' + pending.name + '」的第 ' + pending.revision + ' 版。'
-              : '将「' + pending.name + '」保存到「我的画布」并发布。'}
+            {standalone
+              ? isDoc(pending)
+                ? '在本机播放「' + pending.name + '」的第 ' + pending.revision + ' 版。'
+                : '将「' + pending.name + '」保存到本机画布库并播放。'
+              : isDoc(pending)
+                ? '发布「' + pending.name + '」的第 ' + pending.revision + ' 版。'
+                : '将「' + pending.name + '」保存到「我的画布」并发布。'}
             {data.canvas
               ? '当前播放的「' + data.canvas.name + '」将被替换。'
-              : '所有已连接的播放端会自动同步。'}
+              : standalone
+                ? ''
+                : '所有已连接的播放端会自动同步。'}
           </p>
           <div className="row end">
             <button className="action" onClick={() => setPending(undefined)}>
@@ -181,7 +194,7 @@ function Workspace() {
                 });
               }}
             >
-              确认发布
+              {standalone ? '确认播放' : '确认发布'}
             </button>
           </div>
         </Modal>
@@ -215,7 +228,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', update);
   }, []);
   useEffect(() => {
-    document.title = player ? '播放端 · 桌面画布' : '桌面画布 · Desktop Canvas';
+    document.title = standalone
+      ? player
+        ? '本机播放 · 桌面画布'
+        : '桌面画布 · 单机版'
+      : player
+        ? '播放端 · 桌面画布'
+        : '桌面画布 · Desktop Canvas';
   }, [player]);
   return player ? <Player /> : <Workspace />;
 }

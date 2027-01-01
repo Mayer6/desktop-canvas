@@ -1,9 +1,21 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, screen, session, shell } from 'electron';
-import { randomBytes } from 'node:crypto';
-import { lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  protocol,
+  screen,
+  session,
+  shell,
+} from 'electron';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  standaloneOrigin,
   createSampler,
   desktopItems,
   exportName,
@@ -16,12 +28,27 @@ import {
   trustedPage,
 } from './host.mjs';
 
-const appName = 'Desktop Canvas';
+const standaloneName = 'Desktop Canvas Standalone';
+const standalonePage = new URL('../dist/standalone/index.html', import.meta.url);
+const standalone =
+  process.argv.includes('--standalone') ||
+  app.getName() === standaloneName ||
+  (app.isPackaged &&
+    existsSync(standalonePage) &&
+    !existsSync(new URL('../dist/server.mjs', import.meta.url)));
+const appName = standalone ? standaloneName : 'Desktop Canvas';
+if (standalone) {
+  // A registered standard scheme gives IndexedDB a stable origin even when
+  // the application is moved. No HTTP listener, file:// access or CORS bypass.
+  protocol.registerSchemesAsPrivileged([
+    { scheme: 'canvas-app', privileges: { standard: true, secure: true } },
+  ]);
+}
 const preload = fileURLToPath(new URL('./preload.cjs', import.meta.url));
 const windows = new Map();
 const settings = (() => {
   try {
-    return remoteSettings(process.env);
+    return standalone ? null : remoteSettings(process.env);
   } catch {
     return false;
   } finally {
@@ -35,11 +62,14 @@ const settings = (() => {
 
 app.setName(appName);
 app.enableSandbox();
-const explicitData = process.env.CANVAS_DESKTOP_DATA_DIR;
+const explicitData =
+  process.env.CANVAS_DESKTOP_DATA_DIR ||
+  (standalone ? join(app.getPath('appData'), standaloneName) : undefined);
 if (explicitData) {
   const dir = resolve(explicitData);
   await mkdir(dir, { recursive: true, mode: 0o700 });
   app.setPath('userData', dir);
+  app.setPath('sessionData', dir);
 }
 
 let server, origin, remoteReader, editor, display;
@@ -47,31 +77,60 @@ let shuttingDown = false;
 const adminToken = randomBytes(32).toString('base64url');
 const viewerToken = randomBytes(32).toString('base64url');
 
-const policy = [
-  "default-src 'none'",
-  "base-uri 'none'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "frame-src 'self'",
-  "frame-ancestors 'none'",
-  "form-action 'none'",
-].join('; ');
+function policy(scriptSource) {
+  return [
+    "default-src 'none'",
+    "base-uri 'none'",
+    'script-src ' + scriptSource,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    standalone ? "connect-src 'none'" : "connect-src 'self'",
+    "frame-src 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'none'",
+  ].join('; ');
+}
 
 function prepareSession(mode) {
-  // Different in-memory sessions keep the read-only player separate from
-  // editor permissions, storage and caches, even at the same origin.
-  const ses = session.fromPartition('canvas-' + mode, { cache: false });
-  const permit = (type) => mode !== 'wallpaper' && type === 'fullscreen';
-  ses.setPermissionCheckHandler((_contents, permission) => permit(permission));
-  ses.setPermissionRequestHandler((_contents, permission, done) => done(permit(permission)));
+  // Standalone windows share a local library. Server-backed windows have
+  // separate origins of authority and isolated, in-memory sessions.
+  const ses = session.fromPartition(standalone ? 'persist:canvas-standalone' : 'canvas-' + mode, {
+    cache: false,
+  });
+  const permit = (contents, type) =>
+    windows.get(contents)?.mode !== 'wallpaper' && type === 'fullscreen';
+  ses.setPermissionCheckHandler((contents, permission) => permit(contents, permission));
+  ses.setPermissionRequestHandler((contents, permission, done) =>
+    done(permit(contents, permission)),
+  );
   ses.setDisplayMediaRequestHandler((_request, done) => done({}));
   ses.webRequest.onBeforeRequest((details, done) => {
     const local = localRequest(details.url, origin, mode, details.method);
     done({ cancel: !local || details.resourceType === 'subFrame' });
   });
+  if (standalone) {
+    ses.protocol.handle('canvas-app', async (request) => {
+      if (!localRequest(request.url, origin, mode, request.method))
+        return new Response(null, { status: 404 });
+      const html = (await readFile(standalonePage, 'utf8')).replace(/\r\n?/g, '\n');
+      // Trust only the exact inline scripts from the bundled single-file UI.
+      const scripts = Array.from(
+        html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi),
+        ([, source]) => "'sha256-" + createHash('sha256').update(source).digest('base64') + "'",
+      );
+
+      return new Response(html, {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Security-Policy': policy(scripts.join(' ') || "'none'"),
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-store',
+        },
+      });
+    });
+    return ses;
+  }
   ses.webRequest.onBeforeSendHeaders((details, done) => {
     const headers = details.requestHeaders;
     const url = new URL(details.url);
@@ -90,7 +149,7 @@ function prepareSession(mode) {
       const key =
         Object.keys(headers).find((k) => k.toLowerCase() === 'content-security-policy') ??
         'Content-Security-Policy';
-      headers[key] = [...(headers[key] ?? []), policy];
+      headers[key] = [...(headers[key] ?? []), policy("'self'")];
     }
     done({ responseHeaders: headers });
   });
@@ -99,8 +158,9 @@ function prepareSession(mode) {
 
 const sessions = new Map();
 function sessionFor(mode) {
-  if (!sessions.has(mode)) sessions.set(mode, prepareSession(mode));
-  return sessions.get(mode);
+  const key = standalone ? 'standalone' : mode;
+  if (!sessions.has(key)) sessions.set(key, prepareSession(mode));
+  return sessions.get(key);
 }
 
 function sender(event) {
@@ -299,6 +359,7 @@ function createWindow(mode) {
       backgroundThrottling: !wallpaper,
       additionalArguments: [
         '--canvas-' + (isEditor ? 'editor' : wallpaper ? 'wallpaper' : 'window'),
+        ...(standalone ? ['--canvas-standalone'] : []),
         ...(remoteReader ? ['--canvas-remote'] : []),
       ],
     },
@@ -453,17 +514,23 @@ async function launch(args) {
 async function start() {
   if (settings === false)
     throw new Error('远程播放设置不正确，检查 CANVAS_REMOTE_URL 和只读令牌。');
-  const { startServer, validateScene } = await import('../dist/server.mjs');
-  if (settings) remoteReader = makeDisplayReader(settings, validateScene);
-  server = await startServer({
-    host: '127.0.0.1',
-    port: 0,
-    dataDir: join(app.getPath('userData'), 'canvases'),
-    adminToken,
-    viewerToken,
-  });
-  origin = new URL(server.url).origin;
-  registerBridge(validateScene);
+  if (standalone) {
+    const { validateScene } = await import('../dist/validator.mjs');
+    origin = standaloneOrigin;
+    registerBridge(validateScene);
+  } else {
+    const { startServer, validateScene } = await import('../dist/server.mjs');
+    if (settings) remoteReader = makeDisplayReader(settings, validateScene);
+    server = await startServer({
+      host: '127.0.0.1',
+      port: 0,
+      dataDir: join(app.getPath('userData'), 'canvases'),
+      adminToken,
+      viewerToken,
+    });
+    origin = new URL(server.url).origin;
+    registerBridge(validateScene);
+  }
   installMenu();
   setInterval(sendMetrics, 1000).unref();
   const reposition = () => {
@@ -513,7 +580,9 @@ if (!app.requestSingleInstanceLock()) {
         appName,
         settings === false
           ? '远程播放设置不正确，请检查服务地址和只读令牌。'
-          : '无法启动桌面画布。请先构建客户端和服务端，并确认应用数据目录可写。',
+          : standalone
+            ? '无法启动桌面画布单机版。请先构建单机版，并确认应用数据目录可写。'
+            : '无法启动桌面画布。请先构建客户端和服务端，并确认应用数据目录可写。',
       );
       app.quit();
     });

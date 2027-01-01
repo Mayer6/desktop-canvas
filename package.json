@@ -1,6 +1,6 @@
 {
   "name": "desktop-canvas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "dev": "node scripts/dev.mjs",
     "build:server": "node scripts/build-server.mjs",
     "build:client": "vite build",
-    "build": "npm run typecheck && npm run presets:check && npm run build:server && npm run build:client",
+    "build": "npm run typecheck && npm run presets:check && npm run build:server && npm run build:client && npm run build:standalone",
     "start": "node dist/server.mjs",
     "desktop": "electron .",
     "display": "electron . --display",
@@ -30,7 +30,10 @@
     "test:desktop:smoke": "node desktop/smoke.mjs",
     "icons": "node scripts/icons.mjs",
     "package": "node scripts/package.mjs",
-    "notices": "node scripts/notices.mjs"
+    "notices": "node scripts/notices.mjs",
+    "standalone": "electron . --standalone",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "test:standalone": "node desktop/standalone-smoke.mjs"
   },
   "dependencies": {
     "lucide-react": "1.97.0",
@@ -46,10 +49,17 @@
     "@vitejs/plugin-react": "6.4.0",
     "electron": "45.8.3",
     "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
     "vite": "8.4.6",
+    "vite-plugin-singlefile": "2.3.4",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@electron/asar": {
+      "glob": "15.0.21"
+    }
   }
 }

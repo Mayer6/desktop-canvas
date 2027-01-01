@@ -1,3 +1,4 @@
+import { previewUrl, standalone } from './edition';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -88,7 +89,7 @@ function Thumbnail({ item }: { item: Source }) {
   return (
     <div className="thumb" ref={ref} aria-hidden="true">
       {!isDoc(item) && !fallback ? (
-        <img src={'/previews/' + item.id + '.webp'} alt="" onError={() => setFallback(true)} />
+        <img src={previewUrl(item.id)} alt="" onError={() => setFallback(true)} />
       ) : (
         visible && (
           <div className="mini-render" inert>
@@ -129,7 +130,7 @@ export function Library({
   const item = visible.find((c) => c.id === active) ?? visible[0];
   const page = item?.scene.pages?.find((p) => p.id === item.scene.active_page_id);
   const index = visible.findIndex((c) => c === item);
-  const link = location.origin + location.pathname + '#/display';
+  const link = new URL('#/display', location.href).href;
   function pick(id: string) {
     select(id);
     if (hero.current && hero.current.getBoundingClientRect().top < -90)
@@ -154,7 +155,7 @@ export function Library({
     }
   }
   const create = () => edit(newCanvas());
-  const compact = host?.remote;
+  const compact = !standalone && host?.remote;
   const previewData = item?.scene.elements.some(
     (e) => e.type === 'desktop_icons' || e.type === 'system_monitor',
   );
@@ -165,13 +166,15 @@ export function Library({
           <Logo />
           <div className="shell-actions">
             <button
-              aria-label="播放端管理"
+              aria-label={standalone ? '本机播放管理' : '播放端管理'}
               className="link-button connection"
               onClick={() => setDialog('player')}
-              title="播放端管理"
+              title={standalone ? '本机播放管理' : '播放端管理'}
             >
               <span className={canvas || compact ? 'led on' : 'led'}></span>
-              <span>{compact ? '远程播放' : canvas ? '正在播放' : '播放端'}</span>
+              <span>
+                {compact ? '远程播放' : canvas ? '正在播放' : standalone ? '本机播放' : '播放端'}
+              </span>
               <Monitor size={17} />
             </button>
             <button
@@ -207,7 +210,7 @@ export function Library({
               <Import />
               <span>导入</span>
             </button>
-            <button className="action primary" onClick={create}>
+            <button className="action primary" aria-label="新建画布" onClick={create}>
               <Plus />
               <span>新建画布</span>
             </button>
@@ -298,14 +301,26 @@ export function Library({
                 {!compact && (
                   <button
                     className="text-button"
-                    title={isDoc(item) ? '将本版本发送到播放端' : '自动保存为我的画布并发布'}
+                    title={
+                      standalone
+                        ? '保存当前版本并在本机播放'
+                        : isDoc(item)
+                          ? '将本版本发送到播放端'
+                          : '自动保存为我的画布并发布'
+                    }
                     onClick={() =>
                       sameVersion(item, canvas) ? setDialog('player') : publish(item)
                     }
                     disabled={busy}
                   >
                     {sameVersion(item, canvas) ? <Check /> : <Radio />}
-                    {sameVersion(item, canvas) ? '已发布' : '发布到播放端'}
+                    {standalone
+                      ? sameVersion(item, canvas)
+                        ? '播放管理'
+                        : '在本机播放'
+                      : sameVersion(item, canvas)
+                        ? '已发布'
+                        : '发布到播放端'}
                   </button>
                 )}
                 <button
@@ -365,6 +380,14 @@ export function Library({
             </label>
           </div>
         </div>
+        {standalone && (
+          <p className="local-storage-note">
+            {host
+              ? '画布保存在本机应用中。'
+              : '画布保存在当前浏览器中，清理浏览器数据可能丢失作品。'}
+            请用「导出 JSON」备份重要画布。
+          </p>
+        )}
         {visible.length ? (
           <div className="tiles">
             {visible.map((t) => (
@@ -415,7 +438,7 @@ export function Library({
                   <button className="action" onClick={() => switchTab(false)}>
                     浏览预设
                   </button>
-                  <button className="action primary" onClick={create}>
+                  <button className="action primary" aria-label="新建画布" onClick={create}>
                     <FilePlus2 />
                     新建画布
                   </button>
@@ -429,7 +452,10 @@ export function Library({
         <Modal title="删除画布" close={() => setDialog(null)}>
           <p>
             确定删除「{item.name}」？删除后无法恢复。
-            {item.id === canvas?.id && '已发布的快照会继续播放，可在播放端管理里停止。'}
+            {item.id === canvas?.id &&
+              (standalone
+                ? '已选的版本会继续播放，可在本机播放管理中停止。'
+                : '已发布的快照会继续播放，可在播放端管理里停止。')}
           </p>
           <div className="row end">
             <button className="action" onClick={() => setDialog(null)}>
@@ -452,9 +478,11 @@ export function Library({
           <section className="instructions">
             <h3>从预设开始</h3>
             <p>点选画布后可以互动预览。用预设新建会生成可编辑的副本，原预设保持不变。</p>
-            <h3>保存与发布</h3>
+            <h3>{standalone ? '保存与播放' : '保存与发布'}</h3>
             <p>
-              「保存」只更新画布库。点击「发布到播放端」才会替换正在展示的画布。直接发布预设会先保存副本。
+              {standalone
+                ? '「保存」更新本机画布库。选择「在本机播放」将保存并展示当前版本。后续修改需要再次播放才会生效。'
+                : '「保存」只更新画布库。点击「发布到播放端」才会替换正在展示的画布。直接发布预设会先保存副本。'}
             </p>
             <h3>本机数据</h3>
             <p>
@@ -463,7 +491,7 @@ export function Library({
             <h3>备份与迁移</h3>
             <p>「导出 JSON」保存当前场景。导入后可以继续编辑，保存时创建新的画布。</p>
           </section>
-          {token('admin') && (
+          {!standalone && token('admin') && (
             <button
               className="action"
               onClick={() => {
@@ -479,7 +507,10 @@ export function Library({
       )}
       {dialog === 'stop' && (
         <Modal title="停止播放" close={() => setDialog('player')}>
-          <p>所有连接此服务的播放端会回到等待状态。画布库中的作品会保留。</p>
+          <p>
+            {standalone ? '本机播放窗口将回到等待状态。' : '所有连接此服务的播放端会回到等待状态。'}
+            画布库中的作品会保留。
+          </p>
           <div className="row end">
             <button className="action" onClick={() => setDialog('player')}>
               取消
@@ -497,21 +528,27 @@ export function Library({
         </Modal>
       )}
       {dialog === 'player' && (
-        <Modal title="播放端管理" close={() => setDialog(null)}>
+        <Modal title={standalone ? '本机播放管理' : '播放端管理'} close={() => setDialog(null)}>
           <div className="playing">
             <MonitorPlay />
             <div>
-              <strong>{compact ? '连接远程播放服务' : (canvas?.name ?? '尚未发布画布')}</strong>
+              <strong>
+                {compact
+                  ? '连接远程播放服务'
+                  : (canvas?.name ?? (standalone ? '尚未选择画布' : '尚未发布画布'))}
+              </strong>
               <p>
                 {compact
                   ? '当前客户端只读接收远程画布。本地编辑的内容只保存到本机。'
                   : canvas
-                    ? '当前发布版本 v' + canvas.revision
-                    : '在画布详情选择「发布到播放端」，播放窗口将自动同步。'}
+                    ? (standalone ? '本机播放版本 v' : '当前发布版本 v') + canvas.revision
+                    : standalone
+                      ? '在画布详情中选择「在本机播放」。'
+                      : '在画布详情选择「发布到播放端」，播放窗口将自动同步。'}
               </p>
             </div>
           </div>
-          {!host && (
+          {!standalone && !host && (
             <>
               <div className="field copy-link">
                 <input
